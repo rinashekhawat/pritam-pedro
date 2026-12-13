@@ -1,0 +1,38 @@
+name: Download Pritam and Pedro S01 and Release
+
+on:
+  workflow_dispatch:   # Manual trigger ke liye
+
+permissions:
+  contents: write      # ✅ Release banane aur asset upload karne ke liye ZAROORI
+
+jobs:
+  download-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120 # 2 ghante ka timeout (1.6GB ke liye kaafi hai)
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install requests requests[socks]
+
+      - name: Download file via proxy
+        run: python download.py
+
+      - name: Create Release and Upload Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pritam-and-pedro-s01
+          name: Pritam and Pedro S01 720p WEBRip
+          body: "Auto-generated release with all 6 episodes of Pritam and Pedro Season 1."
+          files: "*.mp4" # Saari 6 files ek saath upload ho jayengi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
